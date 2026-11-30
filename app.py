@@ -22,7 +22,7 @@ with st.sidebar:
              "- Compare les groupes 1 et 3.\n"
              "- Dans quel groupe est le client 7590-VHVEG ?\n"
              "- Un client depuis 3 mois paie 95 $ : dans quel groupe tombe-t-il ?")
-    if st.button("Nouvelle conversation"):
+    if st.button("Réinitialiser la conversation"):
         st.session_state.messages = []
 
 if "messages" not in st.session_state:
