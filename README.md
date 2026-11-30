@@ -77,7 +77,7 @@ Le modèle de clustering est déjà entraîné et enregistré dans `models/`. Po
 ## Notion 1 : le clustering
 
 - **Méthode** : K-Means, sur deux variables, l'ancienneté (`tenure`) et la facture mensuelle (`MonthlyCharges`), standardisées avec un `StandardScaler`. La démarche reprend celle du TP1.
-- **Choix du nombre de groupes** : méthode du coude et score de silhouette, pour k de 2 à 10.
+- **Choix du nombre de groupes** : méthode du coude (k de 1 à 10) et score de silhouette (k de 2 à 10).
 
 | k | 2 | 3 | **4** | 5 | 6 | 7 | 8 | 9 | 10 |
 |---|---|---|---|---|---|---|---|---|---|
@@ -155,5 +155,5 @@ python src/evaluation.py
 - **Le LLM peut mal interpréter des résultats justes.** En comparant les groupes 1 et 3, il a écrit « taux de départ 10,8 % supérieur » alors qu'il s'agit d'un écart de 10,8 points (15,6 % contre 4,8 %). Il a aussi affirmé que le groupe 3 était « plus jeune », alors que les données ne contiennent pas l'âge.
 - **Le LLM a confondu un client et son groupe.** Pour le client 7590-VHVEG, il a présenté l'ancienneté de ce client (1 mois) comme l'ancienneté moyenne du groupe (10,5 mois en réalité). Correction : `client_details` renvoie maintenant aussi le profil du groupe. Nous avons également ajouté au message système une consigne demandant de ne tirer aucune conclusion sans donnée et de ne pas confondre client et groupe.
 - **Le LLM ne connaissait pas les noms des groupes.** « Parlez-moi des fidèles économes » ne déclenchait aucun outil. Correction : les noms des groupes sont maintenant dans le message système (voir l'expérience sur le tool use).
-- **Le clustering n'utilise que deux variables** (ancienneté et facture). Les autres informations (contrat, services…) ne servent qu'à décrire les groupes.
+- **Le clustering n'utilise que deux variables** (ancienneté et facture). Le contrat, le type d'internet, la part de seniors et le taux de départ servent seulement à décrire les groupes, et les autres colonnes (services, moyen de paiement…) ne sont pas utilisées.
 - **Les noms des groupes sont écrits à la main** dans `src/tools.py` et dans le message système de `src/llm_integration.py`, d'après leurs numéros : si le clustering est relancé avec d'autres réglages, les numéros peuvent changer et les noms doivent être vérifiés.
