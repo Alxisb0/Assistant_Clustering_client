@@ -62,12 +62,14 @@ Le modèle de clustering est déjà entraîné et enregistré dans `models/`. Po
 | `models/scaler.joblib`, `models/kmeans.joblib` | Modèle entraîné (produit par le notebook) |
 | `src/tools.py` | Les 4 outils que le LLM peut appeler |
 | `src/llm_integration.py` | Connexion au LLM, description des outils, boucle de l'assistant (reprise du TP7) |
+| `src/evaluation.py` | Expérience sur le tool use : choix des outils sur 26 questions annotées à la main |
 | `app.py` | Interface web Streamlit |
 | `TP1_Correction.ipynb` | Correction du TP1 de clustering, qui a servi de base au notebook |
 
 ## Données
 
 - **Jeu de données** : *Telco Customer Churn*, IBM, utilisé dans le TP2.
+- **Source** : dépôt GitHub d'IBM [`IBM/telco-customer-churn-on-icp4d`](https://github.com/IBM/telco-customer-churn-on-icp4d).
 - **Licence** : Apache 2.0.
 - **Contenu** : 7 043 clients d'un opérateur télécom, avec leur ancienneté (`tenure`, en mois), leur facture mensuelle (`MonthlyCharges`), leur contrat, leurs services et s'ils ont résilié (`Churn`).
 - **Nettoyage** : la colonne `TotalCharges` est lue comme du texte et contient 11 valeurs vides (clients avec une ancienneté de 0 mois) ; elle est convertie en nombre et les valeurs vides sont remplacées par 0.
@@ -111,11 +113,47 @@ La boucle de l'assistant reprend celle du TP7 : le LLM demande un outil, notre c
 Comparaison des valeurs de k de 2 à 10 avec le score de silhouette (tableau ci-dessus) : k = 4 obtient le meilleur score (0,476).
 
 ### Tool use
-*À faire* : évaluer le choix des outils sur un jeu de questions annotées à la main, comme dans le TP7.
+Comme dans le TP7, nous évaluons le **choix de l'outil** sur 26 questions annotées à la main (`src/evaluation.py`) : pour chaque question, nous avons écrit l'outil attendu, et nous le comparons au premier outil demandé par le LLM.
+
+- 20 questions simples : 4 par outil, et 4 questions qui ne demandent aucun outil (« Bonjour ! », « Quelle est la capitale de la France ? »…) ;
+- 6 questions plus difficiles : groupe désigné par son nom, ancienneté en années, formulations familières.
+
+Nous comparons deux versions des outils : avec leurs descriptions (celles de `src/llm_integration.py`) et **sans aucune description** (seulement les noms des outils et des paramètres). Le message système est le même dans les deux cas.
+
+Modèle `openai/gpt-oss-20b` sur Groq, `temperature=0`, test lancé le 30 novembre 2026 :
+
+**Premier test** :
+
+| Version des outils | Bons choix | Question manquée |
+|---|---|---|
+| Avec descriptions | **96 %** (25/26) | « Parlez-moi des fidèles économes. » (aucun outil appelé) |
+| Sans descriptions | **96 %** (25/26) | « Un nouveau client paie 20 $ par mois, dans quel segment le classer ? » (aucun outil appelé) |
+
+La première erreur venait d'un défaut de notre assistant : **le LLM ne connaissait pas les noms des groupes**. Ils ne figuraient ni dans le message système ni dans les descriptions des outils, donc il ne pouvait pas savoir que « Fidèles économes » est le groupe 3. Nous avons ajouté au message système la phrase « Les groupes sont : 0 Nouveaux petits forfaits, 1 Fidèles gros consommateurs, 2 Nouveaux gros forfaits à risque, 3 Fidèles économes », puis relancé le test.
+
+**Après correction** :
+
+| Version des outils | Bons choix | Question manquée |
+|---|---|---|
+| Avec descriptions | **100 %** (26/26) | aucune |
+| Sans descriptions | **96 %** (25/26) | « Un nouveau client paie 20 $ par mois, dans quel segment le classer ? » (aucun outil appelé) |
+
+Ce que nous en retenons :
+- **Les noms des outils suffisent presque** : `describe_group`, `client_details`… sont assez explicites pour que le LLM devine leur rôle sans description.
+- **Les descriptions servent quand même** : sans elles, le LLM n'a pas compris qu'un « nouveau client » correspond à `predict_group` avec une ancienneté de 0 mois, indication donnée dans la description du paramètre `tenure`.
+- **Le LLM ne sait que ce qu'on lui donne** : sans les noms des groupes dans le message système, il ne pouvait pas relier un nom à un numéro. L'évaluation nous a permis de trouver et de corriger ce défaut.
+
+Limites de cette évaluation : 26 questions seulement (une erreur fait perdre environ 4 points), le score peut varier légèrement d'un lancement à l'autre, et seul le choix de l'outil est vérifié, pas ses arguments ni la réponse finale.
+
+Pour relancer le test (environ 50 appels au LLM) :
+```bash
+python src/evaluation.py
+```
 
 ## Limites constatées
 
 - **Le LLM peut mal interpréter des résultats justes.** En comparant les groupes 1 et 3, il a écrit « taux de départ 10,8 % supérieur » alors qu'il s'agit d'un écart de 10,8 points (15,6 % contre 4,8 %). Il a aussi affirmé que le groupe 3 était « plus jeune », alors que les données ne contiennent pas l'âge.
 - **Le LLM a confondu un client et son groupe.** Pour le client 7590-VHVEG, il a présenté l'ancienneté de ce client (1 mois) comme l'ancienneté moyenne du groupe (10,5 mois en réalité). Correction : `client_details` renvoie maintenant aussi le profil du groupe. Nous avons également ajouté au message système une consigne demandant de ne tirer aucune conclusion sans donnée et de ne pas confondre client et groupe.
+- **Le LLM ne connaissait pas les noms des groupes.** « Parlez-moi des fidèles économes » ne déclenchait aucun outil. Correction : les noms des groupes sont maintenant dans le message système (voir l'expérience sur le tool use).
 - **Le clustering n'utilise que deux variables** (ancienneté et facture). Les autres informations (contrat, services…) ne servent qu'à décrire les groupes.
-- **Les noms des groupes sont écrits à la main** dans `src/tools.py` d'après leurs numéros : si le clustering est relancé avec d'autres réglages, les numéros peuvent changer et les noms doivent être vérifiés.
+- **Les noms des groupes sont écrits à la main** dans `src/tools.py` et dans le message système de `src/llm_integration.py`, d'après leurs numéros : si le clustering est relancé avec d'autres réglages, les numéros peuvent changer et les noms doivent être vérifiés.

@@ -105,7 +105,8 @@ FONCTIONS = {
 }
 OUTILS = [OUTIL_DESCRIBE, OUTIL_COMPARE, OUTIL_CLIENT, OUTIL_PREDICT]
 SYSTEME = ("Tu es un assistant pour un responsable marketing d'un opérateur télécom. La clientèle est découpée "
-           "en 4 groupes (0 à 3) par un clustering. Tu réponds en français, en quelques phrases, "
+           "en 4 groupes (0 à 3) par un clustering. Les groupes sont : 0 Nouveaux petits forfaits, "
+           "1 Fidèles gros consommateurs, 2 Nouveaux gros forfaits à risque, 3 Fidèles économes. Tu réponds en français, en quelques phrases, "
            "et tu vouvoies l'utilisateur. "
            "Utilise les outils dès qu'ils sont utiles : n'invente jamais un chiffre sur les clients ou les groupes. "
            "Appuie-toi uniquement sur les résultats des outils : ne tire aucune conclusion sur une information "
