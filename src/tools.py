@@ -5,7 +5,7 @@ import pandas as pd
 
 ROOT = Path(__file__).parent.parent
 
-CLIENTS = pd.read_csv(ROOT / "data/telco_clusters.csv")
+CLIENTS = pd.read_csv(ROOT / "data/client_data.csv")
 SCALER = joblib.load(ROOT / "models/scaler.joblib")
 KMEANS = joblib.load(ROOT / "models/kmeans.joblib")
 
