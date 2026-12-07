@@ -64,7 +64,6 @@ Le modèle de clustering est déjà entraîné et enregistré dans `models/`. Po
 | `src/llm_integration.py` | Connexion au LLM, description des outils, boucle de l'assistant (reprise du TP7) |
 | `src/evaluation.py` | Expérience sur le tool use : choix des outils sur 26 questions annotées à la main |
 | `app.py` | Interface web Streamlit |
-| `TP1_Correction.ipynb` | Correction du TP1 de clustering, qui a servi de base au notebook |
 
 ## Données
 
