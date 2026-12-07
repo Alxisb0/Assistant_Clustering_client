@@ -56,9 +56,9 @@ Le modèle de clustering est déjà entraîné et enregistré dans `models/`. Po
 
 | Fichier | Rôle |
 |---|---|
-| `notebooks/clustering_github.ipynb` | Clustering : nettoyage, standardisation, choix de k, K-Means, profils des groupes, sauvegarde |
+| `notebooks/clustering.ipynb` | Clustering : nettoyage, standardisation, choix de k, K-Means, profils des groupes, sauvegarde |
 | `data/telco_churn.csv` | Données d'origine |
-| `data/telco_clusters.csv` | Données avec le groupe de chaque client (produit par le notebook) |
+| `data/client_data.csv` | Données avec le groupe de chaque client (produit par le notebook) |
 | `models/scaler.joblib`, `models/kmeans.joblib` | Modèle entraîné (produit par le notebook) |
 | `src/tools.py` | Les 4 outils que le LLM peut appeler |
 | `src/llm_integration.py` | Connexion au LLM, description des outils, boucle de l'assistant (reprise du TP7) |
