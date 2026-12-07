@@ -50,7 +50,7 @@ Les deux notions sont indispensables :
    ```
    La page s'ouvre sur http://localhost:8501.
 
-Le modèle de clustering est déjà entraîné et enregistré dans `models/`. Pour le réentraîner, exécuter le notebook `notebooks/clustering_github.ipynb`.
+Le modèle de clustering est déjà entraîné et enregistré dans `models/`. Pour le réentraîner, exécuter le notebook `notebooks/clustering.ipynb`.
 
 ## Organisation du dépôt
 
