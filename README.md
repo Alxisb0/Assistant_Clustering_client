@@ -1,6 +1,6 @@
 # Assistant de segmentation client
 
-Projet d'IA (BUT 3), réalisé en binôme par **Martin Cuinet** et **Alexis Bollengier**.
+Projet d'IA, réalisé en binôme par **Martin Cuinet** et **Alexis Bollengier**.
 
 Sujet n° 3 : **Clustering × Tool use**. La clientèle d'un opérateur télécom est découpée en groupes par un clustering, puis un assistant (un LLM) répond aux questions d'un responsable marketing en appelant des fonctions Python qui interrogent ces groupes.
 
